@@ -12,3 +12,6 @@ dist
 coverage
 sample_games/
 .V/
+/.local-godot/
+/godot/.godot/
+/public/godot/build/

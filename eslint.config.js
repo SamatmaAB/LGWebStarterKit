@@ -3,6 +3,7 @@ import prettier from 'eslint-plugin-prettier/recommended';
 import globals from 'globals';
 
 export default [
+  { ignores: ['coverage/**', '.local-godot/**', 'public/godot/build/**'] },
   js.configs.recommended,
   prettier,
   {
