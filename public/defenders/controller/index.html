@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Galaxy Defenders Controller</title>
+    <link rel="stylesheet" href="../defenders.css" />
+    <script src="/socket.io/socket.io.js"></script>
+    <script type="module" src="./controller.js"></script>
+  </head>
+  <body class="controller">
+    <main>
+      <header>
+        <a href="../">Galaxy Defenders</a>
+        <h1>Pilot console</h1>
+        <p id="pilot">Choose a pilot to connect.</p>
+      </header>
+      <nav class="buttons" aria-label="Select pilot">
+        <a href="?player=1">Pilot 1</a>
+        <a href="?player=2">Pilot 2</a>
+        <button id="retry" type="button" hidden>Reconnect pilot</button>
+      </nav>
+      <section class="panel" aria-label="Game statistics">
+        <strong id="phase">Connecting…</strong>
+        <p id="summary">Waiting for the arena server.</p>
+        <p id="statistics"></p>
+      </section>
+      <nav class="buttons" aria-label="Match controls">
+        <button id="start" type="button" disabled>Deploy</button>
+        <button id="pause" type="button" disabled>Pause</button>
+        <button id="restart" type="button" disabled>Restart</button>
+      </nav>
+      <section class="pads">
+        <div>
+          <h2>Move</h2>
+          <div id="move" class="stick" aria-label="Drag here to move"><i></i></div>
+        </div>
+        <div>
+          <h2>Aim &amp; fire</h2>
+          <div
+            id="aim"
+            class="stick aim"
+            aria-label="Drag here to adjust heading and pitch while firing"
+          >
+            <i></i>
+          </div>
+        </div>
+      </section>
+      <nav class="buttons thrust" aria-label="Flight controls">
+        <button id="ascend" type="button">Ascend</button>
+        <button id="descend" type="button">Descend</button>
+        <button id="boost" type="button">Boost</button>
+        <button id="fire" type="button">Fire</button>
+      </nav>
+      <p class="help">
+        WASD move · Mouse over aim pad · Left click fires · Space/Ctrl altitude · Shift boost · Esc
+        pause
+      </p>
+    </main>
+  </body>
+</html>
