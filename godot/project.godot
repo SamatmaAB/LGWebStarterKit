@@ -3,7 +3,7 @@ config_version=5
 [application]
 
 config/name="Liquid Galaxy Aquarium"
-run/main_scene="res://aquarium.tscn"
+run/main_scene="res://boot.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 boot_splash/show_image=false
 
