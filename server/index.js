@@ -5,6 +5,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { randomUUID } from 'node:crypto';
 import { performance } from 'node:perf_hooks';
+import { attachDefenders } from './defenders/namespace.js';
 
 // --- Configuration ---
 const PORT = process.argv[2] || 3000;
@@ -33,6 +34,7 @@ const httpServer = createServer(app);
 const io = new Server(httpServer, {
   cors: { origin: '*' }
 });
+attachDefenders(io, { worldWidth: WORLD_WIDTH, worldHeight: WORLD_HEIGHT });
 
 // serve Dynamic Config to Clients
 // This allows the frontend to automatically adjust to the number of screens
