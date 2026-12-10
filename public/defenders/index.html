@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Galaxy Defenders</title>
+    <link rel="stylesheet" href="./defenders.css" />
+    <script src="/socket.io/socket.io.js"></script>
+    <script type="module" src="./display.js"></script>
+  </head>
+  <body class="display">
+    <canvas id="arena" aria-label="Galaxy Defenders arena"></canvas>
+    <header id="hud" class="hud">
+      <strong>Galaxy Defenders</strong>
+      <span id="match">Connecting…</span>
+      <span id="pilots"></span>
+    </header>
+    <section id="briefing" class="briefing" hidden>
+      <h1>Galaxy Defenders</h1>
+      <p id="briefing-text"></p>
+      <a id="controller-link" href="./controller/" target="_blank" rel="noopener"
+        >Open controller</a
+      >
+    </section>
+    <p id="connection" class="notice" role="status">Loading arena…</p>
+    <p id="pilot-status" class="pilot-status" role="status"></p>
+    <button id="sound" class="sound" type="button" aria-pressed="false">Sound off</button>
+  </body>
+</html>
