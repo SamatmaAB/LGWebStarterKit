@@ -1,0 +1,29 @@
+body {
+  margin: 0;
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: #000;
+  color: #eee;
+  font:
+    1rem system-ui,
+    sans-serif;
+}
+
+canvas {
+  display: block;
+}
+
+canvas:focus {
+  outline: none;
+}
+
+#status {
+  position: fixed;
+  inset: auto 1rem 1rem;
+  width: fit-content;
+  margin: 0;
+  padding: 0.5rem;
+  background: #151515;
+}
