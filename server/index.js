@@ -3,6 +3,8 @@ import { createServer } from 'http';
 import { Server } from 'socket.io';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { randomUUID } from 'node:crypto';
+import { performance } from 'node:perf_hooks';
 
 // --- Configuration ---
 const PORT = process.argv[2] || 3000;
@@ -88,15 +90,28 @@ let gameState = {
 // We run physics at a fixed rate (60 ticks/s) to ensure consistent simulation
 // regardless of server load or client frame rates.
 let serverFrame = 0;
+const aquariumSession = randomUUID();
+let aquariumEpoch = 0;
+let aquariumTick = 0;
+let aquariumTime = performance.now();
+const aquariumStamp = () => ({
+  session: aquariumSession,
+  epoch: aquariumEpoch,
+  tick: aquariumTick,
+  time: aquariumTime
+});
 
 setInterval(() => {
   updatePhysics();
+  aquariumTick += 1;
+  aquariumTime = performance.now();
   // Broadcast the "Authoritative State" to all connected clients
 
   // OPTIMIZATION: Bandwidth Saving
   // Clients only need to know WHERE things are (x,y,z), not their velocity vectors.
   // We create a sanitized view of the state to send over the wire.
   const publicState = {
+    ...aquariumStamp(),
     settings: gameState.settings,
     camera: gameState.camera,
     objects: gameState.objects.map((obj) => ({
@@ -186,7 +201,10 @@ io.on('connection', (socket) => {
   console.log('Client connected:', socket.id);
 
   // Send initial state
-  socket.emit('state-update', gameState);
+  socket.emit('state-update', { ...gameState, ...aquariumStamp() });
+  socket.on('clock', (reply) => {
+    if (typeof reply === 'function') reply(performance.now());
+  });
 
   socket.on('update-settings', (newSettings) => {
     // Merge settings
@@ -221,7 +239,9 @@ io.on('connection', (socket) => {
     ];
 
     // Broadcast immediately so clients snap to the new state
-    io.emit('state-update', gameState);
+    aquariumEpoch += 1;
+    aquariumTime = performance.now();
+    io.emit('state-update', { ...gameState, ...aquariumStamp() });
   });
 
   socket.on('spawn-ball', () => {
