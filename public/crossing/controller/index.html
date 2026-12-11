@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The Last Crossing · Controller</title>
+    <link rel="stylesheet" href="../crossing.css" />
+    <script src="/socket.io/socket.io.js"></script>
+    <script type="module" src="./controller.js"></script>
+  </head>
+  <body class="controller">
+    <main>
+      <p class="chapter">The Last Crossing</p>
+      <h1>Swordsman</h1>
+      <p id="status" role="status">Connecting…</p>
+      <p id="objective"></p>
+      <div class="vital">
+        <span>Health</span><meter id="health" value="100" min="0" max="100"></meter
+        ><small id="hp">100</small>
+      </div>
+      <div class="vital stamina">
+        <span>Stamina</span><meter id="stamina" value="100" min="0" max="100"></meter
+        ><small></small>
+      </div>
+      <div class="launch">
+        <button id="begin" disabled type="button">Begin</button>
+        <button id="pause" disabled type="button">Pause</button>
+      </div>
+      <div class="deck">
+        <div id="stick" class="stick" aria-label="Drag to move"><i></i><span>Move</span></div>
+        <div class="combat">
+          <button data-action="light" type="button">Slash</button>
+          <button data-action="heavy" type="button">Heavy</button>
+          <button id="block" type="button">Block</button>
+          <button data-action="dodge" type="button">Dodge</button>
+          <button data-action="interact" type="button">Shrine</button>
+          <button data-action="heal" type="button">Flask</button>
+        </div>
+      </div>
+      <p class="guide">
+        WASD move · J slash · K heavy · Shift block · Space dodge · E shrine · Q flask
+      </p>
+    </main>
+  </body>
+</html>
