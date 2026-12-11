@@ -24,8 +24,11 @@ mkdirSync(output, { recursive: true });
 const exported = spawnSync(
   godot,
   ['--headless', '--path', project, '--export-release', 'Web', join(output, 'aquarium.html')],
-  { stdio: 'inherit' }
+  { encoding: 'utf8' }
 );
 
+process.stdout.write(exported.stdout ?? '');
+process.stderr.write(exported.stderr ?? '');
 if (exported.error) console.error(exported.error.message);
-process.exitCode = exported.status ?? 1;
+const scriptError = /SCRIPT ERROR:/.test((exported.stdout ?? '') + (exported.stderr ?? ''));
+process.exitCode = scriptError ? 1 : (exported.status ?? 1);
