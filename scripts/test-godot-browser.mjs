@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process';
 import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { testDefenders, testDesktopFlight } from './test-defenders-flow.mjs';
+import { testCrossing, testCrossingController, testCrossingResize } from './test-crossing-flow.mjs';
 
 const output = resolve(process.env.GODOT_TEST_OUTPUT || '.local-godot/browser');
 const port = Number(process.env.GODOT_TEST_PORT || 43874);
@@ -453,7 +453,11 @@ try {
   const open = (path, frozen, preload) => openPage(browser, endpoint, path, frozen, preload);
   const mode = process.argv[2];
   try {
-    if (mode === 'defenders') {
+    if (mode === 'crossing-resize') {
+      await runRig(3, () => testCrossingResize({ open, until }));
+    } else if (mode === 'crossing-controller') {
+      await runRig(1, () => testCrossingController({ open, until }));
+    } else if (mode === 'crossing') {
       const { gpu } = await browser.send('SystemInfo.getInfo');
       console.log(
         JSON.stringify({
@@ -464,11 +468,9 @@ try {
       const runs = process.argv[3] ? [Number(process.argv[3])] : [1, 3, 5];
       for (const screens of runs) {
         await runRig(screens, async () => {
-          await testDefenders({ open, screens, output, until, delay });
+          await testCrossing({ open, screens, output, until, delay });
         });
       }
-    } else if (mode === 'defenders-controls') {
-      await runRig(1, () => testDesktopFlight({ open, until, delay }));
     } else {
       const runs = mode === 'frozen' ? [] : mode ? [Number(mode)] : [1, 3, 5];
       for (const screens of runs) {
