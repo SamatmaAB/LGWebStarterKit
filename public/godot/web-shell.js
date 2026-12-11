@@ -15,6 +15,19 @@ export function fitPanel(canvas, rig, scale = 1) {
   resize();
 }
 
+/** @param {HTMLCanvasElement} canvas */
+export function fitWindow(canvas, scale = 1) {
+  function resize() {
+    const width = Math.max(1, Math.round(canvas.clientWidth * scale));
+    const height = Math.max(1, Math.round(canvas.clientHeight * scale));
+    if (canvas.width !== width) canvas.width = width;
+    if (canvas.height !== height) canvas.height = height;
+  }
+  const observer = new ResizeObserver(resize);
+  observer.observe(canvas);
+  resize();
+}
+
 export async function loadGodot(executable) {
   const script = document.createElement('script');
   script.src = `${executable}.js`;
