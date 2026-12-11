@@ -1,8 +1,13 @@
-import { ServerClock, SnapshotBuffer } from './snapshot-timeline.js';
+import { PRESENTATION_DELAY_MS, ServerClock, SnapshotBuffer } from './snapshot-timeline.js';
 
-export function createTimedDisplay(socket, rig, renderHud, { event = 'snapshot', interpolate }) {
+export function createTimedDisplay(
+  socket,
+  rig,
+  renderHud,
+  { event = 'snapshot', interpolate, delay = PRESENTATION_DELAY_MS }
+) {
   let clock = new ServerClock();
-  let buffer = new SnapshotBuffer();
+  let buffer = new SnapshotBuffer({ delay });
   let ready = false;
   let connected = false;
   let stale = false;
@@ -22,7 +27,7 @@ export function createTimedDisplay(socket, rig, renderHud, { event = 'snapshot',
   socket.on('connect', () => {
     generation += 1;
     clock = new ServerClock();
-    buffer = new SnapshotBuffer();
+    buffer = new SnapshotBuffer({ delay });
     previousTime = -Infinity;
     previousEpoch = -1;
     connected = true;
