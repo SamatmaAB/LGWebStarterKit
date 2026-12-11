@@ -1,165 +1,159 @@
-# Liquid Galaxy Web Starter Kit
+# The Last Crossing · Liquid Galaxy Web Starter Kit
 
-A professional, "Google Developer Expert" level starter kit for building high-performance Liquid Galaxy applications using standard Web Technologies.
+**The Last Crossing** is a single-player 2.5D sword RPG that runs in the browser across one, three, or five displays. Follow an authored mountain pass from the lookout to a guarded courtyard, rest at the shrine, and cross the bridge to face the gate captain. The run ends when you walk through the opened gate.
 
-This project demonstrates how to distribute authoritative scene state across displays using **Node.js**, **Socket.IO**, **Three.js**, **HTML5 Canvas**, and **Godot Web**.
+The game uses **Godot 4 and GDScript** for the 3D world, camera, characters, animation, effects, and audio. **Node.js** runs the authoritative game simulation. **Express** serves the browser game and touch controller, and **Socket.IO** carries input, state, and clock synchronization. Each display renders a slice of the same perspective camera view. The current installation uses one browser window and one Godot canvas per panel.
 
-## 🚀 Key Features
+- [Build and run](#build-and-run)
+- [Set up the displays](#set-up-the-displays)
+- [Play the game](#play-the-game)
+- [How the game works](#how-the-game-works)
+- [Verification and results](#verification-and-results)
+- [Deployment and remaining limitations](#deployment-and-remaining-limitations)
 
-- **Unified State Architecture**: A single "Authoritative Server" calculates physics (3D position, velocity) and broadcasts state to all clients 60 times per second.
-- **Dual Visualizers**:
-  - **2D Mode**: High-performance HTML5 Canvas implementation using coordinate shifting.
-  - **3D Mode**: Advanced Three.js implementation using `camera.setViewOffset` for seamless panoramic rendering across screens.
-- **"The Aquarium" 3D Demo**: Features a transparent glass box, synchronized camera orbiting (parallax), and dynamic view zooming.
-- **Dynamic Rig Sizing**: Configurable for any number of screens (3, 5, 7, etc.) via environment variables.
-- **Virtual Viewport**: Automatically scales the massive Liquid Galaxy resolution (e.g., 3240x1920) to fit inside your laptop screen for easy testing.
-- **Mobile Controller**: A responsive UI to control:
-  - Ball Speed & Color
-  - Gravity Mode
-  - **Live 3D Camera Zoom**
-  - Reset Simulation
+## Build and run
 
-## 🛠️ Installation
-
-1.  **Clone the repository**
-2.  **Install dependencies**:
-    ```bash
-    npm install
-    ```
-
-## 🏁 Running the Project
-
-### Standard Start (3 Screens)
-
-The default mode assumes a standard 3-screen Liquid Galaxy rig.
-
-```bash
-npm start
-```
-
-### Custom Rig Size
-
-You can configure the number of screens using the `SCREENS` environment variable. The system will automatically recalculate the world logic and client configurations.
-
-```bash
-# Example: 5-Screen Rig
-SCREENS=5 npm start
-```
-
-### Accessing the Views
-
-Once the server is running (default port `3000`), open your browser:
-
-- **Controller**: [http://localhost:3000/controller](http://localhost:3000/controller)
-- **2D Visualizer**:
-  - Screen 1: [http://localhost:3000/2d?screen=1](http://localhost:3000/2d?screen=1)
-  - Screen 2: [http://localhost:3000/2d?screen=2](http://localhost:3000/2d?screen=2)
-  - Screen 3: [http://localhost:3000/2d?screen=3](http://localhost:3000/2d?screen=3)
-- **3D Visualizer**:
-  - Screen 1: [http://localhost:3000/3d?screen=1](http://localhost:3000/3d?screen=1)
-  - Screen 2: [http://localhost:3000/3d?screen=2](http://localhost:3000/3d?screen=2)
-  - ...etc
-
-## Galaxy Defenders
-
-Galaxy Defenders is a 3D space survival game for one or two pilots. Fly above and below asteroids, watch the side displays for incoming drones, and clear each wave together. Pilots share the team score, and the round ends when the last pilot goes down.
-
-1. Build the shared Godot Web export with `npm run build:godot` and start the Node server with `npm start`. See [Godot setup](#godot-web-aquarium) for the pinned engine and templates.
-2. Open [the arena](http://localhost:3000/defenders/?screen=1) in one browser window per display, with `screen=1` through the configured `SCREENS` value from left to right. Set `SCREENS=1` for a single view, or use three or five side-by-side browser windows. Add `&scale=0.5` or `&scale=0.25` to reduce the render workload during local testing while keeping the same tile geometry.
-3. Open the [Pilot 1 controller](http://localhost:3000/defenders/controller/?player=1). For co-op, open the [Pilot 2 controller](http://localhost:3000/defenders/controller/?player=2) in a separate window or device. The lowest occupied pilot number controls deploy, pause, resume, and restart.
-4. Press **Deploy**. On desktop use **WASD** for horizontal flight, **Space** to ascend, **Ctrl** to descend, **Shift** to boost, the **mouse** to steer your aim in yaw and pitch, and **left click** to shoot. **Esc** pauses or resumes, **Enter** deploys, and **R** restarts. In a display window, add `&player=1` or `&player=2` and click the arena to capture the mouse. Leave that pilot's separate controller closed. If your browser intercepts a Ctrl combination, **C** also descends.
-5. On a mobile controller, drag the left pad to fly and the right pad to steer and fire. Use the **Fire** button to hold your aim while shooting. Hold **Ascend**, **Descend**, or **Boost** for the other flight actions. On a desktop controller page, move and click inside the aim pad to aim and fire.
-6. Clear the drones to advance waves. Larger orange drones enter on wave 3. The controller shows health, points, survival time, and shots hit for each pilot. Toggle **Sound off** on the display that should play effects audio.
-
-The display client renders about 220 ms behind the server to absorb network jitter. Keep the displays visible and use the same server origin on every device. Pilot seats are reserved for 15 seconds after a disconnect so the same tab can reclaim its seat. If both pilots leave, the match pauses until a returning host resumes it. The server hosts one match on the LAN.
-
-Run `npm test` for simulation and synchronization regression tests. For browser verification, build the export, set `CHROME_BIN` if needed, and run `node scripts/test-godot-browser.mjs defenders`. Append `1`, `3`, or `5` to run one layout. Run `node scripts/test-godot-browser.mjs defenders-controls` to exercise desktop pointer lock and flight. Set `GODOT_TEST_GPU=hardware` to try accelerated rendering and `GODOT_TEST_SCALE=1` to benchmark full-size 1080 × 1920 backing canvases. The test reports the actual GPU renderer, timing samples, and PNG captures. It starts a separate local server and injects independent incoming snapshot delays, jitter, and loss on the multi-display runs.
-
-[Galaxy Defenders implementation and verification](docs/galaxy-defenders-report.md)
-
-## Godot Web aquarium
-
-The Godot viewer renders the server's aquarium on a separate canvas for each display. It uses the same controller and server state as the Canvas and Three.js views. See [the integration report](docs/godot-poc-report.md) for verification results and [the architecture investigation](GODOT_INTEGRATION.md) for the projection derivation.
-
-### Build and run
-
-1. Install Node.js 22.15 or newer and run `npm ci`.
-2. Install [Godot 4.7.2 stable](https://github.com/godotengine/godot-builds/releases/tag/4.7.2-stable) and its matching export templates through **Editor → Manage Export Templates**. For a manual, Web-only installation, extract `templates/web_nothreads_release.zip` from the official `export_templates.tpz` into Godot's `export_templates/4.7.2.stable/` directory. On Windows this is normally under `%APPDATA%\Godot`.
-3. With Godot on your PATH, run `npm run build:godot`. If it is installed elsewhere, set `GODOT_BIN` to the full path to its executable. On Windows PowerShell, for example:
+1. Install Node.js 22.15 or newer. Run the commands below from the repository root.
+2. Install [Godot 4.7.2 stable](https://github.com/godotengine/godot-builds/releases/tag/4.7.2-stable). Install its matching export templates through **Editor → Manage Export Templates**. To install only the Web template manually, extract `templates/web_nothreads_release.zip` from the official `export_templates.tpz` into `%APPDATA%\Godot\export_templates\4.7.2.stable\` on Windows.
+3. In PowerShell, set the path to your Godot executable and build. The example uses the local editor path from development. Change it if your editor is installed elsewhere. When `godot` is on your PATH, the build works without `GODOT_BIN`.
 
    ~~~powershell
-   $env:GODOT_BIN = 'C:\Tools\Godot\Godot_v4.7.2-stable_win64.exe'
+   npm.cmd ci
+   $env:GODOT_BIN = (Resolve-Path '.\.local-godot\Godot_v4.7.2-stable_win64.exe').Path
    npm.cmd run build:godot
-   npm.cmd start
    ~~~
 
-4. Open [Screen 1](http://localhost:3000/godot/?screen=1), [Screen 2](http://localhost:3000/godot/?screen=2), and [Screen 3](http://localhost:3000/godot/?screen=3) in separate visible windows. Use the [existing controller](http://localhost:3000/controller/) to change zoom, speed, and gravity, add balls, or reset. The [Three.js viewer](http://localhost:3000/3d/?screen=2) can run alongside them.
+4. In the same terminal, choose a display count and start the server.
 
-The export uses the Compatibility renderer and a single-threaded release preset. It writes to `public/godot/build/`, which is ignored by Git. Rebuild after editing `godot/`. Express serves the generated assets and the viewer from the same origin. Godot 4.7.2 checks for WebAssembly-capable browser support, WebGL 2 and a secure context. Localhost works for development. For a LAN rig, serve the same origin over HTTPS and forward the Socket.IO routes and upgrades.
+   ~~~powershell
+   $env:SCREENS = '3'
+   npm.cmd start -- 3000
+   ~~~
 
-Set `SCREENS` before starting Node to change the rig size. For example, in PowerShell use `$env:SCREENS = '5'` followed by `npm.cmd start`. Open `/godot/?screen=1` through `/godot/?screen=5` on that server. Omitting `screen` selects the first tile. The Godot page reports a configuration error for an ID outside the rig. The canvas keeps its portrait aspect as the window changes size.
+   Use `'1'` for solo window testing or `'5'` for five displays. Stop the server with **Ctrl+C** before changing the count and starting again. Changing the count does not require a Godot rebuild.
 
-### Verify locally
+The build script checks the editor version and exports a **single-threaded release build** with the Compatibility renderer. It writes generated files into the Git-ignored `public/godot/build/` directory. Build once after checkout and rebuild after editing Godot scenes, scripts, or assets. Browser HTML, CSS, and JavaScript are served directly and can be refreshed separately. [Build script](scripts/build-godot.mjs) · [Export preset](godot/export_presets.cfg) · [Godot project settings](godot/project.godot)
 
-- Run `npm test` for the Node and bridge tests.
-- With `GODOT_BIN` set in PowerShell, run `& $env:GODOT_BIN --headless --path godot --script res://tests/test_projection.gd`. The equivalent with Godot on PATH is `godot --headless --path godot --script res://tests/test_projection.gd`.
-- Build the export and run `node scripts/test-godot-browser.mjs` with Chromium on PATH, or set `CHROME_BIN` to the Chrome executable. The script starts its own Express servers on port 43874 and launches an isolated Chromium profile. It checks one, three and five displays, controller actions, reconnect, resize and a frozen Godot/Three.js projection comparison. Supply `1`, `3`, `5` or `frozen` as the argument to run one scenario. To run the comparison offline, set `THREE_MODULE` to a local copy of the exact [Three.js r160 module](https://unpkg.com/three@0.160.0/build/three.module.js). Screenshots and the isolated browser profile are written to `.local-godot/browser/` by default.
-- For a manual check, arrange the display windows left to right. Use identical viewport sizes, watch a sphere cross a seam, then unplug and reconnect one display's network. Add `&debug` to a Godot URL to expose the applied snapshot's entity count and zoom as data attributes on the canvas.
+## Set up the displays
 
-## 🏗️ Architecture Overview
+Use **separate visible browser windows**, place them left to right by screen ID, and open only one window with `play=1` for keyboard control. The following links assume the server is running on port 3000.
 
-The project follows a **Server-Authoritative** model to ensure synchronization.
+| Rig | Open in left-to-right order |
+| --- | --- |
+| 1 screen | [Screen 1 · controls](http://localhost:3000/crossing/?screen=1&play=1) |
+| 3 screens | [Screen 1](http://localhost:3000/crossing/?screen=1) · [Screen 2 · controls](http://localhost:3000/crossing/?screen=2&play=1) · [Screen 3](http://localhost:3000/crossing/?screen=3) |
+| 5 screens | [Screen 1](http://localhost:3000/crossing/?screen=1) · [Screen 2](http://localhost:3000/crossing/?screen=2) · [Screen 3 · controls](http://localhost:3000/crossing/?screen=3&play=1) · [Screen 4](http://localhost:3000/crossing/?screen=4) · [Screen 5](http://localhost:3000/crossing/?screen=5) |
 
-### 1. The Server (`server/index.js`)
+- **Physical portrait panels.** The default `fit=portrait` preserves each panel's configured 1080 × 1920 aspect ratio. The browser fits the image inside the window, which can leave margins.
+- **Desktop windows.** Append `&fit=window` to every URL to fill each window. Godot recalculates the projection on resize. Use matching viewport aspect ratios and align the windows vertically so their adjoining edges show corresponding parts of the scene.
+- **Render scale.** Append `&scale=0.5` to reduce GPU load when several windows share a computer. This uses half the rendering resolution along each axis without changing the panel's framing. The supported scales are `0.25`, `0.5`, and `1`. The default is `1`.
+- **Touch controller.** Open the display URLs without `play=1`, then open [the controller](http://localhost:3000/crossing/controller/) and claim the swordsman there. On a phone, use the rig server's reachable address in place of `localhost`. Only one browser owns the controls at a time.
+- **Control recovery.** If the game says the swordsman is controlled in another window, close the previous controlling display or controller. The server reserves its seat for up to 15 seconds after disconnection. An authorized reconnect can reclaim it. Refresh or claim control once the seat is free, then resume the game.
+- **Audio.** Click **Sound off** to enable ambience and combat sounds. Enable it on one display to avoid playing the same effect from several windows.
 
-- **Physics Loop**: Runs at 60 ticks/second. Updates the position (`x, y, z`) of all objects and the camera (`orbit`).
-- **Dynamic Config**: Intercepts requests to `/common/config.js` to serve custom dimensions based on the `SCREENS` env var.
-- **Broadcaster**: Emits the full `gameState` object to all connected clients.
+## Play the game
 
-### 2. The Clients (`public/`)
+Click **Begin crossing** or press **Enter** in the controlling window. Move through the lookout and defeat both courtyard guards to open the gate. At the shrine, rest to recover health, gain one flask, and establish a retry checkpoint. On the bridge, watch for the captain's amber windup and strike during recovery. Defeat him and walk through the final gate to finish the run.
 
-- **Display replicas**: The clients render the latest state received from the server. Each browser presents its frames on its own schedule, so display timing can vary across screens.
-- **Config (`public/common/config.js`)**: Shared constants for resolution (Defaults to **1080x1920 Portrait** per screen).
-- **Viewport Scaling**: A custom utility (`viewport.js`) scales the render canvas to fit your dev window while maintaining the strict 1:1 aspect ratio of the production screens.
+| Input | Action |
+| --- | --- |
+| WASD or arrow keys | Move along and across the route |
+| J or left click | Quick slash |
+| K or right click | Heavy strike, which can stagger the shield guard |
+| Shift | Block while facing the attacker |
+| Space | Dodge |
+| E | Rest at the shrine when in range |
+| Q | Drink a flask |
+| Esc | Pause or resume |
 
-### 3. The "Magic" (Multi-Screen Rendering)
+A frontal quick slash can be deflected by the shield guard. Heavy attacks use more stamina and have a longer commitment. If the swordsman falls after resting at the shrine, retrying resumes from that checkpoint. The controller has a touch movement pad and equivalent action buttons. [Game input](public/crossing/input.js) · [Touch controller](public/crossing/controller/index.html)
 
-- **2D**: Uses `globalOffsetX`. Screen 2 draws the world shifted left by 1080px.
-- **3D**: Uses `camera.setViewOffset()`. This modifies the internal projection matrix to skew the view frustum. It allows 3 separate cameras to act as "slices" of one giant wide-angle lens.
+## How the game works
 
-## 📱 Controller Controls
+~~~mermaid
+flowchart LR
+    Input["Keyboard, mouse, or touch controller"] -->|Input and actions| Sim["Node.js authoritative RPG simulation"]
+    Sim -->|Snapshots and clock replies| Bridge["Browser timeline and JavaScriptBridge"]
+    Bridge --> Left["Godot · left camera slice"]
+    Bridge --> Center["Godot · center camera slice"]
+    Bridge --> Right["Godot · right camera slice"]
+    Sim -->|Status| Touch["Browser touch controller"]
+~~~
 
-- **Speed**: Multiplier for the ball's velocity vector.
-- **Color**: Live hex code update for the ball material.
-- **3D Camera Zoom**: Moves the camera closer/further from the center.
-  - _Low value (0.5)_: Close-up action.
-  - _High value (3.0+)_: Full view of the "Aquarium".
-- **Gravity**: Enables Y-axis gravity simulation.
+The timeline and JavaScript bridge run independently inside each display browser. The three slices above illustrate a three-screen rig. All clients use the same rules and camera state from the server.
 
-## 🤖 Expert Agent Pipeline
+| Layer | Responsibility | Source |
+| --- | --- | --- |
+| Express and rig configuration | Serves the game and export assets. Generates panel dimensions from the configured screen count. The default rig uses three portrait panels at 1080 × 1920 each. | [Server entry point](server/index.js) · [Rig validation](public/godot/rig-config.js) |
+| Game simulation | Owns movement, enemy behavior, attack timing, damage, health, stamina, flasks, gates, checkpoints, and game phases. | [RPG rules](server/crossing/simulation.js) |
+| Socket.IO | Runs the `/crossing` namespace, routes input from the controlling seat, and distributes snapshots and controller status. | [RPG namespace](server/crossing/namespace.js) |
+| Browser presentation | Boots the Web export, manages the canvas and HUD, estimates server time, buffers snapshots, and sends interpolated frames into Godot. | [Display page](public/crossing/display.js) · [Web shell](public/godot/web-shell.js) · [RPG interpolation](public/crossing/presentation.js) |
+| Godot | Builds and renders the fortress, poses the swordsman and enemies, follows the shared camera target, draws combat cues, and plays audio. | [Arena scene logic](godot/crossing/arena.gd) · [Character visuals](godot/crossing/fighter.gd) · [Environment and audio](godot/crossing/visuals.gd) |
 
-This repository is "Agent-Hardened" with a built-in 6-stage mentoring system designed to guide you from idea to a "Wow-Factor" graduation.
+### Authoritative game rules
 
-1.  **Initialize (`lg-init`)**: Setup your project identity, rig configuration, and repository hygiene.
-2.  **Brainstorm (`lg-brainstormer`)**: Collaborative design focusing on visual impact and architecture.
-3.  **Plan (`lg-plan-writer`)**: DetailedImplementation roadmap with built-in educational checkpoints.
-4.  **Execute (`lg-exec`)**: Guided implementation in logical batches with verification steps.
-5.  **Review (`lg-code-reviewer`)**: Professional OSS-grade audit for performance, memory, and sync.
-6.  **Quiz (`lg-quiz-master`)**: The "TV Show" finale! A 5-question technical evaluation of your learning outcomes.
+The Node server advances the simulation at **30 ticks per second**. The controller sends movement and action intent. The server decides whether an action can occur and whether it hits, is blocked, or spends stamina. Displays receive authoritative results and animate them. Godot does not calculate a separate combat outcome on each panel.
 
-**⚠️ PROMINENT GUARDRAIL**: The **Skeptical Mentor** (`lg-skeptical-mentor`) is active throughout the journey to ensure you are building real understanding, not just copy-pasting code.
+The session progresses through lobby, play, pause, defeat, and victory. If the controlling browser disconnects during play, the server clears pending actions and pauses the run. The controller receives status updates at up to **15 Hz**, while display snapshots are sent at up to **30 Hz**. Run state and shrine checkpoints live in server memory, so restarting Node ends the current run. [Simulation](server/crossing/simulation.js) · [Socket lifecycle](server/crossing/namespace.js)
 
-## 🎓 Educational Notes
+### Shared presentation timeline
 
-- **Best Practices**: Code uses `geometry.dispose()` and `material.dispose()` in Three.js to prevent memory leaks—critical for long-running installations.
-- **CSS Variables**: Styling uses `:root` variables for easy theming.
-- **No Magic Numbers**: All dimensions are derived from the `CONFIG` object, making the system adaptable to different screen resolutions.
+1. Snapshots carry a server session identifier, a run epoch, a tick, and a monotonic timestamp. The browser estimates server time using round-trip probes, favors the lowest-latency recent sample, and applies clock corrections gradually.
+2. Each display keeps up to **48 snapshots** in timestamp order. The buffer handles out-of-order arrivals, rejects duplicate ticks and old epochs, and clears history at a new run epoch. Reconnecting creates a fresh clock estimate and buffer.
+3. Each display targets **estimated server time minus 150 ms**. It interpolates between snapshots that bracket that time. When a usable later sample is missing, or the gap exceeds **350 ms**, it holds the previous known state.
+4. When the Godot scene is ready, it receives rig configuration through `JavaScriptBridge` and pulls a presentation frame during its render loop. Character motion and camera movement use interpolated state. Attack poses, sparks, and audio cues follow the presented ticks and server events.
 
-### 🛠️ Professional Quality Tools
-This starter kit comes pre-configured with the same tools used by professional engineering teams at Google and top tech companies:
-- **ESLint**: Enforces code quality and catches potential bugs (`npm run lint`).
-- **Prettier**: Ensures consistent code formatting (`npm run format`).
-- **JSDoc & TypeScript**: Provides type safety in `.js` files without a compile step (`npm run check-types`).
-- **Vitest & Coverage**: Standardized unit testing for server logic (`npm run test`, `npm run coverage`).
+The delay gives snapshots time to arrive despite jitter. It also contributes to the time between an input and its visible result. Browser windows still submit frames independently, so two displays can show slightly different moments under load even when they target the same server time. [Clock and snapshot buffer](public/common/snapshot-timeline.js) · [Shared display adapter](public/common/timed-display.js) · [Scene bridge](godot/crossing/arena.gd)
 
-Students are expected to keep `npm run check-types` passing at all times!
+### Shared perspective and screen seams
+
+Every panel uses the same Camera3D pose. The rig projection computes the full horizontal range of the near plane from the panel count, dimensions, and vertical field of view. Screen IDs are one-based. Screen 1 takes the leftmost slice, and each later ID takes the next slice to the right. Godot applies each slice through `Camera3D.set_frustum()`, including its horizontal offset.
+
+Adjacent slices share a frustum edge. This makes an object crossing the boundary retain its perspective and position if both sides render the same frame. In `fit=window` mode, each viewport recomputes its projection from its visible dimensions. Matching viewport aspect ratios keep neighboring windows geometrically consistent. Physical bezels, angled panels, and differences in refresh timing require separate verification. [Rig camera](godot/rig_camera.gd) · [Camera regression test](godot/tests/test_projection.gd)
+
+### World, characters, and effects
+
+The route is authored as one connected 3D environment with stonework, banners, lamps, shrubs, gates, and a distant painted gorge backdrop. Characters move across the width and depth of a grounded route. The raised perspective camera and the 3D architecture give the game its 2.5D presentation. Guard and captain windups are visible in their poses and effects so the player can respond before a hit resolves. Static stonework and sparks use mesh batches to reduce rendering overhead. [Environment and effects](godot/crossing/visuals.gd) · [Mesh batching](godot/crossing/mesh_batch.gd) · [Art notes](docs/last-crossing.md#art-and-audio)
+
+## Verification and results
+
+| Check | Recorded result |
+| --- | --- |
+| JavaScript, types, and lint | All 29 JavaScript tests passed. Type checking and targeted ESLint on the new modules passed. Tests cover game rules and timeline behavior. |
+| Godot projection | All nine camera tile cases passed across one-, three-, and five-screen rigs. |
+| Actual Web gameplay | Hardware-accelerated Chrome on Intel Iris Xe reached victory with one, three, and five browser windows at `scale=0.5`. The walkthrough cleared the courtyard, activated the shrine, defeated the captain, and crossed the gate. Pause and resume also passed. |
+| Network jitter and seams | Multi-window runs used independent snapshot delays and packet loss. In a paused scene, adjoining tiles agreed on the swordsman's projection within **0.001 tile units**. Live timing spot checks showed occasional large offsets in the five-window run. |
+| Window resizing | Browser checks exercised 640 × 400 and 330 × 540 window pairs. Window-fit mode filled the viewport and maintained normalized seam alignment. Portrait mode retained the fixed panel ratio. |
+| Touch input | An emulated touch browser passed movement, slash, and pause checks. Physical phone play and audio verification remain open. |
+
+These are results from browser runs on one development PC. The paused projection check measures spatial alignment. The live diagnostic check samples software presentation timing. Physical panel timing and sustained full-resolution frame rates remain unmeasured for this RPG. [Implementation and verification notes](docs/last-crossing.md#verification)
+
+### Reproduce the checks
+
+Run the following after building the export. Set `CHROME_BIN` to your Chromium executable if the test cannot locate it. The example shows the default Chrome installation path on Windows.
+
+~~~powershell
+npm.cmd test
+npm.cmd run check-types
+& $env:GODOT_BIN --headless --path godot --script res://tests/test_projection.gd
+
+$env:CHROME_BIN = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
+$env:GODOT_TEST_GPU = 'hardware'
+$env:GODOT_TEST_SCALE = '0.5'
+$env:GODOT_TEST_OUTPUT = '.local-godot/browser'
+
+node scripts/test-godot-browser.mjs crossing 1
+node scripts/test-godot-browser.mjs crossing 3
+node scripts/test-godot-browser.mjs crossing 5
+node scripts/test-godot-browser.mjs crossing-resize
+~~~
+
+The harness starts its own Express server, uses an isolated browser profile, drives the exported game with browser input, and saves captures to the configured output folder. Set `GODOT_TEST_PORT` if the default test port, **43874**, is occupied. Set `GODOT_TEST_SCALE` to `'1'` to measure full-resolution play on your hardware. [Browser harness](scripts/test-godot-browser.mjs) · [RPG playthrough](scripts/test-crossing-flow.mjs) · [Rules tests](tests/crossing-simulation.test.js) · [Timeline tests](tests/crossing-sync.test.js)
+
+## Deployment and remaining limitations
+
+- **Browser delivery.** Use a WebAssembly and WebGL 2 capable browser. Localhost works for development. For a LAN installation, serve the game and generated assets from a trusted HTTPS origin and forward Socket.IO requests and WebSocket upgrades through that same origin. Open each tile against the same server.
+- **Display geometry.** The implemented rig assumes a flat row of equal panels. Arrange the windows left to right and use matching viewport aspect ratios. Physical bezel compensation and angled-panel calibration remain outside the current implementation.
+- **Timing and performance.** The 150 ms presentation buffer reduces sensitivity to network jitter. Browser scheduling and GPU load still affect when each display renders. Full-resolution five-panel play and physical seam timing require measurements on the target rig.
+- **Current architecture.** The game remains a browser deployment with one Godot canvas per display. A single-canvas panorama spanning several monitors is a possible future browser mode. The current build uses the distributed display mode described above.
+- **Scope.** The game supports one player, one authored route, and an in-memory checkpoint. The controller and display windows participate in the same run.
