@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#1a211e" />
+    <title>The Last Crossing</title>
+    <link rel="stylesheet" href="./crossing.css" />
+    <script src="/socket.io/socket.io.js"></script>
+    <script type="module" src="./display.js"></script>
+  </head>
+  <body class="display">
+    <main class="game-panel">
+      <canvas id="arena" aria-label="The Last Crossing fortress"></canvas>
+      <header id="hud" class="hud" hidden>
+        <strong id="objective"></strong>
+        <div class="vital">
+          <span>Health</span><meter id="health" value="100" min="0" max="100"></meter
+          ><small id="hp">100</small>
+        </div>
+        <div class="vital stamina">
+          <span>Stamina</span><meter id="stamina" value="100" min="0" max="100"></meter
+          ><small id="flasks"></small>
+        </div>
+      </header>
+      <section id="briefing" class="briefing" hidden>
+        <span class="chapter">A mountain passage</span>
+        <h1 id="title">The Last<br />Crossing</h1>
+        <p id="briefing-text">
+          The pass is sealed. Reach the shrine, defeat the gate captain, and open the road.
+        </p>
+        <div class="launch">
+          <button type="button" id="begin" hidden>Begin crossing</button>
+          <a id="take" href="?screen=1&amp;play=1">Play on this screen</a>
+          <a id="controller" href="./controller/" target="_blank" rel="noopener">Open controller</a>
+        </div>
+        <p id="controls" class="guide" hidden>
+          WASD move · J slash · K heavy<br />Shift block · Space dodge · E shrine · Q flask
+        </p>
+      </section>
+      <div id="boss" class="boss" hidden>
+        <span>Gate Captain</span><meter id="captain" min="0" max="164" value="164"></meter>
+      </div>
+      <p id="notice" role="status" class="notice">Loading the crossing…</p>
+      <p id="pilot" role="status" class="pilot"></p>
+      <button id="sound" class="sound" type="button" aria-pressed="false">Sound off</button>
+    </main>
+  </body>
+</html>
